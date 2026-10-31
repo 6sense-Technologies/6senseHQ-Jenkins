@@ -65,6 +65,8 @@ services:
       - "443:443"
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - ./nginx/.htpasswd-metrics:/etc/nginx/.htpasswd-metrics:ro
       - ./nginx/ssl:/etc/letsencrypt
       - ./nginx/ssl:/var/www/certbot
     networks:

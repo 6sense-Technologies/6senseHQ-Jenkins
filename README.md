@@ -102,6 +102,24 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 
 ---
 
+## 🔐 Prometheus and cAdvisor
+
+`prometheus.6sensehq.com` and `cadvisor.6sensehq.com` require HTTP basic auth. The bcrypt hash is in `nginx/.htpasswd-metrics`.
+
+| | |
+|---|---|
+| User | `metrics` |
+| Password | `qkjMiXL2TNpoiWeQhs01od6` |
+
+Change the password on the server:
+
+```bash
+htpasswd -B nginx/.htpasswd-metrics metrics
+docker exec nginx nginx -s reload
+```
+
+---
+
 ## 🔧 Useful Commands
 
 | Task                      | Command |
