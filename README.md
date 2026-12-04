@@ -134,12 +134,47 @@ docker exec nginx nginx -s reload
 ---
 
 ## 🟢 Update Guide
-```
+
+Always `git pull` first. Backup Jenkins before controller or agent upgrades.
+
+### Main stack (Jenkins, Infisical, NGINX, Certbot)
+
+```bash
 # Backup Jenkins before proceed (Must)
 docker compose pull jenkins infisical nginx certbot
 docker compose build --pull --no-cache agent
 docker compose --env-file .env up -d --remove-orphans
 docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}"
+```
+
+### Monitoring stack (Prometheus, Grafana, cAdvisor, Loki, Promtail, node-exporter)
+
+```bash
+cd monitoring-stack
+docker compose pull
+docker compose up -d --remove-orphans
+docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}"
+cd ..
+```
+
+### Redis
+
+```bash
+cd redis-secure
+docker compose pull redis
+docker compose up -d redis
+docker exec redis-tls redis-server --version
+docker exec redis-tls redis-cli -a '<password>' ping
+cd ..
+```
+
+### Verify after updates
+
+```bash
+docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}"
+docker exec nginx nginx -t
+curl -s -o /dev/null -w '%{http_code}\n' 'https://prometheus.6sensehq.com/api/v1/query?query=up'   # expect 401
+curl -s -o /dev/null -w '%{http_code}\n' 'https://cadvisor.6sensehq.com/containers/'               # expect 401
 ```
 
 
